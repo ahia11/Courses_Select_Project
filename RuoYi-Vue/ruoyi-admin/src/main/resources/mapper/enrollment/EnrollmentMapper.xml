@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.EnrollmentMapper">
+    
+    <resultMap type="Enrollment" id="EnrollmentResult">
+        <result property="enrollmentId"    column="enrollment_id"    />
+        <result property="studentId"    column="student_id"    />
+        <result property="courseId"    column="course_id"    />
+        <result property="studentNo"    column="student_no"    />
+        <result property="studentName"    column="student_name"    />
+        <result property="courseName"    column="course_name"    />
+        <result property="enrollTime"    column="enroll_time"    />
+    </resultMap>
+
+    <sql id="selectEnrollmentVo">
+        select enrollment_id, student_id, course_id, student_no, student_name, course_name, enroll_time from biz_enrollment
+    </sql>
+
+    <select id="selectEnrollmentList" parameterType="Enrollment" resultMap="EnrollmentResult">
+        <include refid="selectEnrollmentVo"/>
+        <where>  
+            <if test="studentId != null"> and student_id = #{studentId}</if>
+            <if test="courseId != null"> and course_id = #{courseId}</if>
+            <if test="studentNo != null  and studentNo != ''"> and student_no = #{studentNo}</if>
+            <if test="studentName != null  and studentName != ''"> and student_name like concat('%', #{studentName}, '%')</if>
+            <if test="courseName != null  and courseName != ''"> and course_name like concat('%', #{courseName}, '%')</if>
+            <if test="params.beginEnrollTime != null and params.beginEnrollTime != '' and params.endEnrollTime != null and params.endEnrollTime != ''"> and enroll_time between #{params.beginEnrollTime} and #{params.endEnrollTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectEnrollmentByEnrollmentId" parameterType="Long" resultMap="EnrollmentResult">
+        <include refid="selectEnrollmentVo"/>
+        where enrollment_id = #{enrollmentId}
+    </select>
+
+    <insert id="insertEnrollment" parameterType="Enrollment" useGeneratedKeys="true" keyProperty="enrollmentId">
+        insert into biz_enrollment
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="studentId != null">student_id,</if>
+            <if test="courseId != null">course_id,</if>
+            <if test="studentNo != null">student_no,</if>
+            <if test="studentName != null">student_name,</if>
+            <if test="courseName != null">course_name,</if>
+            <if test="enrollTime != null">enroll_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="studentId != null">#{studentId},</if>
+            <if test="courseId != null">#{courseId},</if>
+            <if test="studentNo != null">#{studentNo},</if>
+            <if test="studentName != null">#{studentName},</if>
+            <if test="courseName != null">#{courseName},</if>
+            <if test="enrollTime != null">#{enrollTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateEnrollment" parameterType="Enrollment">
+        update biz_enrollment
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="studentId != null">student_id = #{studentId},</if>
+            <if test="courseId != null">course_id = #{courseId},</if>
+            <if test="studentNo != null">student_no = #{studentNo},</if>
+            <if test="studentName != null">student_name = #{studentName},</if>
+            <if test="courseName != null">course_name = #{courseName},</if>
+            <if test="enrollTime != null">enroll_time = #{enrollTime},</if>
+        </trim>
+        where enrollment_id = #{enrollmentId}
+    </update>
+
+    <delete id="deleteEnrollmentByEnrollmentId" parameterType="Long">
+        delete from biz_enrollment where enrollment_id = #{enrollmentId}
+    </delete>
+
+    <delete id="deleteEnrollmentByEnrollmentIds" parameterType="String">
+        delete from biz_enrollment where enrollment_id in 
+        <foreach item="enrollmentId" collection="array" open="(" separator="," close=")">
+            #{enrollmentId}
+        </foreach>
+    </delete>
+
+    <!-- 查询学生已选课程的排课时间（用于时间冲突检测） -->
+    <resultMap type="com.ruoyi.system.domain.Schedule" id="ScheduleResult">
+        <result property="scheduleId"    column="schedule_id"    />
+        <result property="courseId"    column="course_id"    />
+        <result property="dayOfWeek"    column="day_of_week"    />
+        <result property="section"    column="section"    />
+        <result property="weekRange"    column="week_range"    />
+    </resultMap>
+
+    <select id="selectStudentSchedules" parameterType="Long" resultMap="ScheduleResult">
+        select s.schedule_id, s.course_id, s.day_of_week, s.section, s.week_range
+        from biz_schedule s
+        inner join biz_enrollment e on s.course_id = e.course_id
+        where e.student_id = #{studentId}
+    </select>
+
+    <!-- 查询学生已选课程的排课时间（包含课程名称，用于显示冲突信息） -->
+    <resultMap type="com.ruoyi.system.domain.ScheduleWithCourse" id="ScheduleWithCourseResult">
+        <result property="scheduleId"    column="schedule_id"    />
+        <result property="courseId"    column="course_id"    />
+        <result property="dayOfWeek"    column="day_of_week"    />
+        <result property="section"    column="section"    />
+        <result property="weekRange"    column="week_range"    />
+        <result property="courseName"    column="course_name"    />
+    </resultMap>
+
+    <select id="selectStudentSchedulesWithCourse" parameterType="Long" resultMap="ScheduleWithCourseResult">
+        select s.schedule_id, s.course_id, s.day_of_week, s.section, s.week_range, e.course_name
+        from biz_schedule s
+        inner join biz_enrollment e on s.course_id = e.course_id
+        where e.student_id = #{studentId}
+    </select>
+
+    <!-- 查询当前学生的选课记录列表 -->
+    <select id="selectEnrollmentListByStudentId" parameterType="Long" resultMap="EnrollmentResult">
+        <include refid="selectEnrollmentVo"/>
+        where student_id = #{studentId}
+        order by enroll_time desc
+    </select>
+</mapper>

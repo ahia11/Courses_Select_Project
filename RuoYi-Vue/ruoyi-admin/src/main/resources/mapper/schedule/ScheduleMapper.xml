@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ScheduleMapper">
+    
+    <resultMap type="Schedule" id="ScheduleResult">
+        <result property="scheduleId"    column="schedule_id"    />
+        <result property="courseId"    column="course_id"    />
+        <result property="dayOfWeek"    column="day_of_week"    />
+        <result property="section"    column="section"    />
+        <result property="weekRange"    column="week_range"    />
+    </resultMap>
+
+    <sql id="selectScheduleVo">
+        select schedule_id, course_id, day_of_week, section, week_range from biz_schedule
+    </sql>
+
+    <select id="selectScheduleList" parameterType="Schedule" resultMap="ScheduleResult">
+        <include refid="selectScheduleVo"/>
+        <where>  
+            <if test="dayOfWeek != null and dayOfWeek != ''"> and day_of_week = #{dayOfWeek}</if>
+            <if test="section != null and section != ''"> and section like concat('%', #{section}, '%')</if>
+            <if test="weekRange != null and weekRange != ''"> and week_range = #{weekRange}</if>
+        </where>
+    </select>
+    
+    <select id="selectScheduleByScheduleId" parameterType="Long" resultMap="ScheduleResult">
+        <include refid="selectScheduleVo"/>
+        where schedule_id = #{scheduleId}
+    </select>
+
+    <insert id="insertSchedule" parameterType="Schedule" useGeneratedKeys="true" keyProperty="scheduleId">
+        insert into biz_schedule
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="courseId != null">course_id,</if>
+            <if test="dayOfWeek != null">day_of_week,</if>
+            <if test="section != null">section,</if>
+            <if test="weekRange != null">week_range,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="courseId != null">#{courseId},</if>
+            <if test="dayOfWeek != null">#{dayOfWeek},</if>
+            <if test="section != null">#{section},</if>
+            <if test="weekRange != null">#{weekRange},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSchedule" parameterType="Schedule">
+        update biz_schedule
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="courseId != null">course_id = #{courseId},</if>
+            <if test="dayOfWeek != null">day_of_week = #{dayOfWeek},</if>
+            <if test="section != null">section = #{section},</if>
+            <if test="weekRange != null">week_range = #{weekRange},</if>
+        </trim>
+        where schedule_id = #{scheduleId}
+    </update>
+
+    <delete id="deleteScheduleByScheduleId" parameterType="Long">
+        delete from biz_schedule where schedule_id = #{scheduleId}
+    </delete>
+
+    <delete id="deleteScheduleByScheduleIds" parameterType="String">
+        delete from biz_schedule where schedule_id in 
+        <foreach item="scheduleId" collection="array" open="(" separator="," close=")">
+            #{scheduleId}
+        </foreach>
+    </delete>
+</mapper>

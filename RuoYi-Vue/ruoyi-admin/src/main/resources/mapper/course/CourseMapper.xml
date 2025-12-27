@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.CourseMapper">
+    
+    <resultMap type="Course" id="CourseResult">
+        <result property="courseId"    column="course_id"    />
+        <result property="courseCode"    column="course_code"    />
+        <result property="courseName"    column="course_name"    />
+        <result property="classNo"    column="class_no"    />
+        <result property="teacherName"    column="teacher_name"    />
+        <result property="capacity"    column="capacity"    />
+        <result property="enrolledNum"    column="enrolled_num"    />
+        <result property="status"    column="status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <resultMap id="CourseScheduleResult" type="Course" extends="CourseResult">
+        <collection property="scheduleList" ofType="Schedule" column="course_id" select="selectScheduleList" />
+    </resultMap>
+
+    <resultMap type="Schedule" id="ScheduleResult">
+        <result property="scheduleId"    column="schedule_id"    />
+        <result property="courseId"    column="course_id"    />
+        <result property="dayOfWeek"    column="day_of_week"    />
+        <result property="section"    column="section"    />
+        <result property="weekRange"    column="week_range"    />
+    </resultMap>
+
+    <sql id="selectCourseVo">
+        select course_id, course_code, course_name, class_no, teacher_name, capacity, enrolled_num, status, create_by, create_time from biz_course
+    </sql>
+
+    <select id="selectCourseList" parameterType="Course" resultMap="CourseResult">
+        <include refid="selectCourseVo"/>
+        <where>  
+            <if test="courseCode != null  and courseCode != ''"> and course_code = #{courseCode}</if>
+            <if test="courseName != null  and courseName != ''"> and course_name like concat('%', #{courseName}, '%')</if>
+            <if test="classNo != null  and classNo != ''"> and class_no = #{classNo}</if>
+            <if test="teacherName != null  and teacherName != ''"> and teacher_name like concat('%', #{teacherName}, '%')</if>
+            <if test="capacity != null "> and capacity = #{capacity}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectCourseByCourseId" parameterType="Long" resultMap="CourseScheduleResult">
+        select course_id, course_code, course_name, class_no, teacher_name, capacity, enrolled_num, status, create_by, create_time
+        from biz_course
+        where course_id = #{courseId}
+    </select>
+
+    <select id="selectScheduleList" resultMap="ScheduleResult">
+        select schedule_id, course_id, day_of_week, section, week_range
+        from biz_schedule
+        where course_id = #{course_id}
+    </select>
+
+    <insert id="insertCourse" parameterType="Course" useGeneratedKeys="true" keyProperty="courseId">
+        insert into biz_course
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="courseCode != null and courseCode != ''">course_code,</if>
+            <if test="courseName != null and courseName != ''">course_name,</if>
+            <if test="classNo != null">class_no,</if>
+            <if test="teacherName != null and teacherName != ''">teacher_name,</if>
+            <if test="capacity != null">capacity,</if>
+            <if test="enrolledNum != null">enrolled_num,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="courseCode != null and courseCode != ''">#{courseCode},</if>
+            <if test="courseName != null and courseName != ''">#{courseName},</if>
+            <if test="classNo != null">#{classNo},</if>
+            <if test="teacherName != null and teacherName != ''">#{teacherName},</if>
+            <if test="capacity != null">#{capacity},</if>
+            <if test="enrolledNum != null">#{enrolledNum},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateCourse" parameterType="Course">
+        update biz_course
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="courseCode != null and courseCode != ''">course_code = #{courseCode},</if>
+            <if test="courseName != null and courseName != ''">course_name = #{courseName},</if>
+            <if test="classNo != null">class_no = #{classNo},</if>
+            <if test="teacherName != null and teacherName != ''">teacher_name = #{teacherName},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="enrolledNum != null">enrolled_num = #{enrolledNum},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where course_id = #{courseId}
+    </update>
+
+    <delete id="deleteCourseByCourseId" parameterType="Long">
+        delete from biz_course where course_id = #{courseId}
+    </delete>
+
+    <delete id="deleteCourseByCourseIds" parameterType="String">
+        delete from biz_course where course_id in 
+        <foreach item="courseId" collection="array" open="(" separator="," close=")">
+            #{courseId}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteScheduleByCourseIds" parameterType="String">
+        delete from biz_schedule where course_id in 
+        <foreach item="courseId" collection="array" open="(" separator="," close=")">
+            #{courseId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteScheduleByCourseId" parameterType="Long">
+        delete from biz_schedule where course_id = #{courseId}
+    </delete>
+
+    <insert id="batchSchedule">
+        insert into biz_schedule( schedule_id, course_id, day_of_week, section, week_range) values
+        <foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.scheduleId}, #{item.courseId}, #{item.dayOfWeek}, #{item.section}, #{item.weekRange})
+        </foreach>
+    </insert>
+
+    <update id="incrementEnrollmentCount">
+        update biz_course
+        set enrolled_num = enrolled_num + 1,
+            status = case when enrolled_num + 1 >= capacity then '1' else status end
+        where course_id = #{courseId}
+        and enrolled_num &lt; capacity
+    </update>
+
+    <update id="decrementEnrollmentCount">
+        update biz_course
+        set enrolled_num = enrolled_num - 1,
+            status = case when enrolled_num - 1 &lt; capacity then '0' else status end
+        where course_id = #{courseId}
+        and enrolled_num > 0
+    </update>
+</mapper>
