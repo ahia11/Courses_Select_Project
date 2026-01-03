@@ -58,4 +58,25 @@ public interface ITeacherService
      * @return 结果
      */
     public int deleteTeacherByTeacherId(Long teacherId);
+
+    /**
+     * 查询当前老师自己教授的课程列表
+     * 
+     * @return 课程列表
+     */
+    public List<com.ruoyi.system.domain.Course> selectMyCourses();
+
+    /**
+     * 查询当前老师所带课程的学生名单
+     * 
+     * @return 选课记录列表
+     */
+    public List<com.ruoyi.system.domain.Enrollment> selectMyStudents();
+
+    /**
+     * 查询当前老师的课表数据（用于可视化显示）
+     * 
+     * @return 课表数据列表
+     */
+    public List<com.ruoyi.system.domain.ScheduleWithCourse> selectMySchedule();
 }

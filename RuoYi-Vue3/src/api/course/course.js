@@ -51,3 +51,12 @@ export function listCourseMarket(query) {
     params: query
   })
 }
+
+// 查询课程分组列表（菜单式显示）
+export function listCourseMarketGrouped(query) {
+  return request({
+    url: '/course/course/market-grouped',
+    method: 'get',
+    params: query
+  })
+}

@@ -12,6 +12,10 @@ public class ScheduleWithCourse extends Schedule
 
     /** 课程名称 */
     private String courseName;
+    /** 任课教师 */
+    private String teacherName;
+    /** 班级编号 */
+    private String classNo;
 
     public String getCourseName() 
     {
@@ -21,6 +25,22 @@ public class ScheduleWithCourse extends Schedule
     public void setCourseName(String courseName) 
     {
         this.courseName = courseName;
+    }
+
+    public String getTeacherName() {
+        return teacherName;
+    }
+
+    public void setTeacherName(String teacherName) {
+        this.teacherName = teacherName;
+    }
+
+    public String getClassNo() {
+        return classNo;
+    }
+
+    public void setClassNo(String classNo) {
+        this.classNo = classNo;
     }
 }
 

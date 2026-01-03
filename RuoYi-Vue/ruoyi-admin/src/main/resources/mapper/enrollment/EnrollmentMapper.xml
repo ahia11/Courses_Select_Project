@@ -11,22 +11,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="studentNo"    column="student_no"    />
         <result property="studentName"    column="student_name"    />
         <result property="courseName"    column="course_name"    />
+        <result property="teacherName"    column="teacher_name"    />
+        <result property="credits"    column="credits"    />
         <result property="enrollTime"    column="enroll_time"    />
     </resultMap>
 
     <sql id="selectEnrollmentVo">
-        select enrollment_id, student_id, course_id, student_no, student_name, course_name, enroll_time from biz_enrollment
+        select e.enrollment_id, e.student_id, e.course_id, e.student_no, e.student_name, e.course_name, c.teacher_name, c.credits, e.enroll_time
+        from biz_enrollment e
+        left join biz_course c on e.course_id = c.course_id
     </sql>
 
     <select id="selectEnrollmentList" parameterType="Enrollment" resultMap="EnrollmentResult">
         <include refid="selectEnrollmentVo"/>
         <where>  
-            <if test="studentId != null"> and student_id = #{studentId}</if>
-            <if test="courseId != null"> and course_id = #{courseId}</if>
-            <if test="studentNo != null  and studentNo != ''"> and student_no = #{studentNo}</if>
-            <if test="studentName != null  and studentName != ''"> and student_name like concat('%', #{studentName}, '%')</if>
-            <if test="courseName != null  and courseName != ''"> and course_name like concat('%', #{courseName}, '%')</if>
-            <if test="params.beginEnrollTime != null and params.beginEnrollTime != '' and params.endEnrollTime != null and params.endEnrollTime != ''"> and enroll_time between #{params.beginEnrollTime} and #{params.endEnrollTime}</if>
+            <if test="studentId != null"> and e.student_id = #{studentId}</if>
+            <if test="courseId != null"> and e.course_id = #{courseId}</if>
+            <if test="studentNo != null  and studentNo != ''"> and e.student_no = #{studentNo}</if>
+            <if test="studentName != null  and studentName != ''"> and e.student_name like concat('%', #{studentName}, '%')</if>
+            <if test="courseName != null  and courseName != ''"> and e.course_name like concat('%', #{courseName}, '%')</if>
+            <if test="teacherName != null  and teacherName != ''"> and c.teacher_name like concat('%', #{teacherName}, '%')</if>
+            <if test="params.beginEnrollTime != null and params.beginEnrollTime != '' and params.endEnrollTime != null and params.endEnrollTime != ''"> and e.enroll_time between #{params.beginEnrollTime} and #{params.endEnrollTime}</if>
         </where>
     </select>
     
@@ -103,12 +108,14 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="section"    column="section"    />
         <result property="weekRange"    column="week_range"    />
         <result property="courseName"    column="course_name"    />
+        <result property="teacherName"    column="teacher_name"    />
     </resultMap>
 
     <select id="selectStudentSchedulesWithCourse" parameterType="Long" resultMap="ScheduleWithCourseResult">
-        select s.schedule_id, s.course_id, s.day_of_week, s.section, s.week_range, e.course_name
+        select s.schedule_id, s.course_id, s.day_of_week, s.section, s.week_range, c.course_name, c.teacher_name
         from biz_schedule s
         inner join biz_enrollment e on s.course_id = e.course_id
+        inner join biz_course c on s.course_id = c.course_id
         where e.student_id = #{studentId}
     </select>
 

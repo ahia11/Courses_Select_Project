@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ScoreMapper">
+
+    <resultMap type="Score" id="ScoreResult">
+        <result property="scoreId"    column="score_id"    />
+        <result property="enrollmentId"    column="enrollment_id"    />
+        <result property="studentId"    column="student_id"    />
+        <result property="studentNo"    column="student_no"    />
+        <result property="studentName"    column="student_name"    />
+        <result property="courseId"    column="course_id"    />
+        <result property="courseName"    column="course_name"    />
+        <result property="teacherName"    column="teacher_name"    />
+        <result property="usualScore"    column="usual_score"    />
+        <result property="finalScore"    column="final_score"    />
+        <result property="usualWeight"    column="usual_weight"    />
+        <result property="finalWeight"    column="final_weight"    />
+        <result property="totalScore"    column="total_score"    />
+        <result property="grade"    column="grade"    />
+        <result property="recordTime"    column="record_time"    />
+    </resultMap>
+
+    <sql id="selectScoreVo">
+        select s.score_id, s.enrollment_id, s.student_id, s.student_no, s.student_name,
+               s.course_id, s.course_name, s.teacher_name, s.usual_score, s.final_score,
+               s.usual_weight, s.final_weight, s.total_score, s.grade, s.record_time
+        from biz_score s
+    </sql>
+
+    <select id="selectScoreByScoreId" parameterType="Long" resultMap="ScoreResult">
+        <include refid="selectScoreVo"/>
+        where s.score_id = #{scoreId}
+    </select>
+
+    <select id="selectScoreList" parameterType="Score" resultMap="ScoreResult">
+        <include refid="selectScoreVo"/>
+        <where>
+            <if test="studentId != null"> and s.student_id = #{studentId}</if>
+            <if test="studentNo != null  and studentNo != ''"> and s.student_no = #{studentNo}</if>
+            <if test="studentName != null  and studentName != ''"> and s.student_name like concat('%', #{studentName}, '%')</if>
+            <if test="courseId != null"> and s.course_id = #{courseId}</if>
+            <if test="courseName != null  and courseName != ''"> and s.course_name like concat('%', #{courseName}, '%')</if>
+            <if test="teacherName != null  and teacherName != ''"> and s.teacher_name like concat('%', #{teacherName}, '%')</if>
+            <if test="grade != null  and grade != ''"> and s.grade = #{grade}</if>
+            <if test="params.beginRecordTime != null and params.beginRecordTime != '' and params.endRecordTime != null and params.endRecordTime != ''"> and s.record_time between #{params.beginRecordTime} and #{params.endRecordTime}</if>
+        </where>
+        order by s.record_time desc
+    </select>
+
+    <select id="selectScoreByEnrollmentId" parameterType="Long" resultMap="ScoreResult">
+        <include refid="selectScoreVo"/>
+        where s.enrollment_id = #{enrollmentId}
+    </select>
+
+    <select id="selectScoresByCourseAndTeacher" parameterType="java.util.Map" resultMap="ScoreResult">
+        <include refid="selectScoreVo"/>
+        where s.course_id = #{courseId}
+        and s.teacher_name = #{teacherName}
+        order by s.student_no
+    </select>
+
+    <insert id="insertScore" parameterType="Score">
+        insert into biz_score
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="enrollmentId != null">enrollment_id,</if>
+            <if test="studentId != null">student_id,</if>
+            <if test="studentNo != null">student_no,</if>
+            <if test="studentName != null">student_name,</if>
+            <if test="courseId != null">course_id,</if>
+            <if test="courseName != null">course_name,</if>
+            <if test="teacherName != null">teacher_name,</if>
+            <if test="usualScore != null">usual_score,</if>
+            <if test="finalScore != null">final_score,</if>
+            <if test="usualWeight != null">usual_weight,</if>
+            <if test="finalWeight != null">final_weight,</if>
+            <if test="totalScore != null">total_score,</if>
+            <if test="grade != null">grade,</if>
+            record_time,
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="enrollmentId != null">#{enrollmentId},</if>
+            <if test="studentId != null">#{studentId},</if>
+            <if test="studentNo != null">#{studentNo},</if>
+            <if test="studentName != null">#{studentName},</if>
+            <if test="courseId != null">#{courseId},</if>
+            <if test="courseName != null">#{courseName},</if>
+            <if test="teacherName != null">#{teacherName},</if>
+            <if test="usualScore != null">#{usualScore},</if>
+            <if test="finalScore != null">#{finalScore},</if>
+            <if test="usualWeight != null">#{usualWeight},</if>
+            <if test="finalWeight != null">#{finalWeight},</if>
+            <if test="totalScore != null">#{totalScore},</if>
+            <if test="grade != null">#{grade},</if>
+            sysdate(),
+        </trim>
+    </insert>
+
+    <insert id="batchInsertScores" parameterType="java.util.List">
+        insert into biz_score (enrollment_id, student_id, student_no, student_name,
+                              course_id, course_name, teacher_name, usual_score, final_score,
+                              usual_weight, final_weight, total_score, grade, record_time)
+        values
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.enrollmentId}, #{item.studentId}, #{item.studentNo}, #{item.studentName},
+             #{item.courseId}, #{item.courseName}, #{item.teacherName}, #{item.usualScore}, #{item.finalScore},
+             #{item.usualWeight}, #{item.finalWeight}, #{item.totalScore}, #{item.grade}, sysdate())
+        </foreach>
+    </insert>
+
+    <update id="updateScore" parameterType="Score">
+        update biz_score
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="enrollmentId != null">enrollment_id = #{enrollmentId},</if>
+            <if test="studentId != null">student_id = #{studentId},</if>
+            <if test="studentNo != null">student_no = #{studentNo},</if>
+            <if test="studentName != null">student_name = #{studentName},</if>
+            <if test="courseId != null">course_id = #{courseId},</if>
+            <if test="courseName != null">course_name = #{courseName},</if>
+            <if test="teacherName != null">teacher_name = #{teacherName},</if>
+            <if test="usualScore != null">usual_score = #{usualScore},</if>
+            <if test="finalScore != null">final_score = #{finalScore},</if>
+            <if test="usualWeight != null">usual_weight = #{usualWeight},</if>
+            <if test="finalWeight != null">final_weight = #{finalWeight},</if>
+            <if test="totalScore != null">total_score = #{totalScore},</if>
+            <if test="grade != null">grade = #{grade},</if>
+            update_time = sysdate(),
+        </trim>
+        where score_id = #{scoreId}
+    </update>
+
+    <delete id="deleteScoreByScoreId" parameterType="Long">
+        delete from biz_score where score_id = #{scoreId}
+    </delete>
+
+    <delete id="deleteScoreByScoreIds" parameterType="String">
+        delete from biz_score where score_id in
+        <foreach item="scoreId" collection="array" open="(" separator="," close=")">
+            #{scoreId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteScoreByEnrollmentId" parameterType="Long">
+        delete from biz_score where enrollment_id = #{enrollmentId}
+    </delete>
+
+    <select id="selectScoreListByStudentId" parameterType="Long" resultMap="ScoreResult">
+        <include refid="selectScoreVo"/>
+        where s.student_id = #{studentId}
+        order by s.record_time desc
+    </select>
+
+    <select id="selectScoreListByCourseId" parameterType="Long" resultMap="ScoreResult">
+        <include refid="selectScoreVo"/>
+        where s.course_id = #{courseId}
+        order by s.record_time desc
+    </select>
+
+</mapper>

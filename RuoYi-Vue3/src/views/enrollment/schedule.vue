@@ -1,5 +1,21 @@
 <template>
   <div class="app-container">
+    <!-- 学分统计卡片 -->
+    <el-card class="credit-card" shadow="never">
+      <div class="credit-info">
+        <div class="credit-item">
+          <span class="credit-label">已选学分：</span>
+          <span class="credit-value">{{ totalCredits }}</span>
+          <span class="credit-unit">分</span>
+        </div>
+        <div class="credit-item">
+          <span class="credit-label">已选课程：</span>
+          <span class="credit-value">{{ selectedCourses.length }}</span>
+          <span class="credit-unit">门</span>
+        </div>
+      </div>
+    </el-card>
+
     <el-card class="box-card">
       <template #header>
         <div class="card-header">
@@ -23,57 +39,51 @@
           </el-table-column>
           <el-table-column prop="monday" label="星期一" align="center" min-width="140">
             <template #default="scope">
-              <div v-if="scope.row.monday" class="course-cell monday">
+              <div v-if="scope.row.monday" class="course-cell" :style="{ backgroundColor: scope.row.monday.color + '20', borderColor: scope.row.monday.color }">
                 <div class="course-name">{{ scope.row.monday.courseName }}</div>
+                <div class="course-teacher">{{ scope.row.monday.teacherName }}</div>
                 <div class="course-time">{{ scope.row.monday.weekRange }}</div>
+                <div v-if="scope.row.monday.isConflict" class="conflict-indicator">⚠️</div>
               </div>
             </template>
           </el-table-column>
           <el-table-column prop="tuesday" label="星期二" align="center" min-width="140">
             <template #default="scope">
-              <div v-if="scope.row.tuesday" class="course-cell tuesday">
+              <div v-if="scope.row.tuesday" class="course-cell" :style="{ backgroundColor: scope.row.tuesday.color + '20', borderColor: scope.row.tuesday.color }">
                 <div class="course-name">{{ scope.row.tuesday.courseName }}</div>
+                <div class="course-teacher">{{ scope.row.tuesday.teacherName }}</div>
                 <div class="course-time">{{ scope.row.tuesday.weekRange }}</div>
+                <div v-if="scope.row.tuesday.isConflict" class="conflict-indicator">⚠️</div>
               </div>
             </template>
           </el-table-column>
           <el-table-column prop="wednesday" label="星期三" align="center" min-width="140">
             <template #default="scope">
-              <div v-if="scope.row.wednesday" class="course-cell wednesday">
+              <div v-if="scope.row.wednesday" class="course-cell" :style="{ backgroundColor: scope.row.wednesday.color + '20', borderColor: scope.row.wednesday.color }">
                 <div class="course-name">{{ scope.row.wednesday.courseName }}</div>
+                <div class="course-teacher">{{ scope.row.wednesday.teacherName }}</div>
                 <div class="course-time">{{ scope.row.wednesday.weekRange }}</div>
+                <div v-if="scope.row.wednesday.isConflict" class="conflict-indicator">⚠️</div>
               </div>
             </template>
           </el-table-column>
           <el-table-column prop="thursday" label="星期四" align="center" min-width="140">
             <template #default="scope">
-              <div v-if="scope.row.thursday" class="course-cell thursday">
+              <div v-if="scope.row.thursday" class="course-cell" :style="{ backgroundColor: scope.row.thursday.color + '20', borderColor: scope.row.thursday.color }">
                 <div class="course-name">{{ scope.row.thursday.courseName }}</div>
+                <div class="course-teacher">{{ scope.row.thursday.teacherName }}</div>
                 <div class="course-time">{{ scope.row.thursday.weekRange }}</div>
+                <div v-if="scope.row.thursday.isConflict" class="conflict-indicator">⚠️</div>
               </div>
             </template>
           </el-table-column>
           <el-table-column prop="friday" label="星期五" align="center" min-width="140">
             <template #default="scope">
-              <div v-if="scope.row.friday" class="course-cell friday">
+              <div v-if="scope.row.friday" class="course-cell" :style="{ backgroundColor: scope.row.friday.color + '20', borderColor: scope.row.friday.color }">
                 <div class="course-name">{{ scope.row.friday.courseName }}</div>
+                <div class="course-teacher">{{ scope.row.friday.teacherName }}</div>
                 <div class="course-time">{{ scope.row.friday.weekRange }}</div>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column prop="saturday" label="星期六" align="center" min-width="140">
-            <template #default="scope">
-              <div v-if="scope.row.saturday" class="course-cell saturday">
-                <div class="course-name">{{ scope.row.saturday.courseName }}</div>
-                <div class="course-time">{{ scope.row.saturday.weekRange }}</div>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column prop="sunday" label="星期日" align="center" min-width="140">
-            <template #default="scope">
-              <div v-if="scope.row.sunday" class="course-cell sunday">
-                <div class="course-name">{{ scope.row.sunday.courseName }}</div>
-                <div class="course-time">{{ scope.row.sunday.weekRange }}</div>
+                <div v-if="scope.row.friday.isConflict" class="conflict-indicator">⚠️</div>
               </div>
             </template>
           </el-table-column>
@@ -88,13 +98,16 @@
 </template>
 
 <script setup name="MySchedule">
-import { getMySchedule } from "@/api/system/enrollment"
+import { getMySchedule, listMyCourses } from "@/api/system/enrollment"
 
 const { proxy } = getCurrentInstance()
 
 const loading = ref(true)
 const scheduleData = ref([])
 const scheduleTable = ref([])
+const selectedCourses = ref([]) // 已选课程列表
+const totalCredits = ref(0) // 总学分
+const courseColorMap = ref(new Map()) // 课程颜色映射
 
 // 定义节次列表（根据实际情况调整）
 const sections = [
@@ -117,37 +130,82 @@ const dayMap = {
   '星期日': 'sunday'
 }
 
-/** 查询课表 */
+// 课程颜色数组（预定义的颜色，确保视觉效果良好）
+const courseColors = [
+  '#409EFF', // 蓝色
+  '#67C23A', // 绿色
+  '#E6A23C', // 黄色
+  '#F56C6C', // 红色
+  '#909399', // 灰色
+  '#F39C12', // 橙色
+  '#9B59B6', // 紫色
+  '#1ABC9C', // 青色
+  '#E74C3C', // 深红
+  '#34495E', // 深蓝
+  '#16A085', // 深青
+  '#27AE60', // 深绿
+  '#2980B9', // 深蓝
+  '#8E44AD', // 深紫
+  '#D35400', // 深橙
+  '#C0392B', // 砖红
+  '#7F8C8D'  // 深灰
+]
+
+/** 查询课表和已选课程 */
 function getSchedule() {
   loading.value = true
-  getMySchedule().then(response => {
+
+  // 并行获取课表和已选课程数据
+  Promise.all([
+    getMySchedule(),
+    listMyCourses({ pageNum: 1, pageSize: 1000 }) // 获取所有已选课程
+  ]).then(([scheduleResponse, coursesResponse]) => {
     try {
-      // 处理响应数据，兼容不同的响应格式
-      let data = []
-      if (response && response.code === 200) {
-        data = response.data || []
-      } else if (Array.isArray(response)) {
-        data = response
-      } else if (response && response.data && Array.isArray(response.data)) {
-        data = response.data
+      // 处理课表数据
+      let scheduleDataArray = []
+      if (scheduleResponse && scheduleResponse.code === 200) {
+        scheduleDataArray = scheduleResponse.data || []
+      } else if (Array.isArray(scheduleResponse)) {
+        scheduleDataArray = scheduleResponse
+      } else if (scheduleResponse && scheduleResponse.data && Array.isArray(scheduleResponse.data)) {
+        scheduleDataArray = scheduleResponse.data
       }
-      
-      scheduleData.value = data
+
+      scheduleData.value = scheduleDataArray
       buildScheduleTable()
+
+      // 处理已选课程数据
+      let coursesData = []
+      if (coursesResponse && coursesResponse.code === 200) {
+        coursesData = coursesResponse.rows || []
+      } else if (Array.isArray(coursesResponse)) {
+        coursesData = coursesResponse
+      } else if (coursesResponse && coursesResponse.rows && Array.isArray(coursesResponse.rows)) {
+        coursesData = coursesResponse.rows
+      }
+
+      selectedCourses.value = coursesData
+      calculateTotalCredits()
+
     } catch (error) {
-      console.error("处理课表数据失败:", error)
+      console.error("处理数据失败:", error)
       scheduleData.value = []
+      selectedCourses.value = []
       buildScheduleTable()
+      calculateTotalCredits()
     } finally {
       loading.value = false
     }
   }).catch((error) => {
     loading.value = false
-    console.error("获取课表失败:", error)
+    console.error("获取数据失败:", error)
     scheduleData.value = []
+    selectedCourses.value = []
+    courseColorMap.value.clear() // 清理颜色映射
     buildScheduleTable()
+    calculateTotalCredits()
     if (proxy && proxy.$modal) {
-      const errorMsg = error?.response?.data?.msg || error?.message || "获取课表失败，请稍后重试"
+      const errorMsg = error?.response?.data?.msg || error?.message || "获取数据失败，请稍后重试"
       proxy.$modal.msgError(errorMsg)
     }
   })
@@ -156,16 +214,14 @@ function getSchedule() {
 /** 构建课表表格数据 */
 function buildScheduleTable() {
   // 初始化表格数据
-  scheduleTable.value = sections.map(section => ({
-    section: section,
-    monday: null,
-    tuesday: null,
-    wednesday: null,
-    thursday: null,
-    friday: null,
-    saturday: null,
-    sunday: null
-  }))
+      scheduleTable.value = sections.map(section => ({
+        section: section,
+        monday: null,
+        tuesday: null,
+        wednesday: null,
+        thursday: null,
+        friday: null
+      }))
 
   // 填充课程数据
   scheduleData.value.forEach(item => {
@@ -176,33 +232,69 @@ function buildScheduleTable() {
 
     // 找到对应的节次行
     const row = scheduleTable.value.find(r => r.section === item.section)
-    if (row) {
+    if (row && ['monday','tuesday','wednesday','thursday','friday'].includes(dayKey)) {
+      const courseColor = getCourseColor(item.courseName)
+
       // 如果该时间段已有课程，合并显示（处理同一时间段多门课的情况）
       if (row[dayKey]) {
+        // 如果是同一门课程，使用原有颜色；如果是不同课程，显示为混合状态
+        const existingColor = row[dayKey].color
+        const newColor = existingColor === courseColor ? courseColor : '#FFA500' // 橙色表示冲突
+
         row[dayKey] = {
           courseName: row[dayKey].courseName + ' / ' + item.courseName,
-          weekRange: row[dayKey].weekRange + ' / ' + (item.weekRange || '')
+          teacherName: row[dayKey].teacherName + ' / ' + (item.teacherName || ''),
+          weekRange: row[dayKey].weekRange + ' / ' + (item.weekRange || ''),
+          color: newColor,
+          isConflict: existingColor !== courseColor
         }
       } else {
         row[dayKey] = {
           courseName: item.courseName || '未知课程',
-          weekRange: item.weekRange || ''
+          teacherName: item.teacherName || '',
+          weekRange: item.weekRange || '',
+          color: courseColor,
+          isConflict: false
         }
       }
     }
   })
 }
 
+/** 计算总学分 */
+function calculateTotalCredits() {
+  let total = 0
+  selectedCourses.value.forEach(course => {
+    // 从课程数据中获取学分，如果没有则默认为0
+    const credits = course.credits || course.courseCredits || 0
+    total += credits
+  })
+  totalCredits.value = total
+}
+
+/** 获取课程颜色 */
+function getCourseColor(courseName) {
+  if (!courseName) return '#f0f0f0'
+
+  if (!courseColorMap.value.has(courseName)) {
+    // 为新课程分配颜色
+    const colorIndex = courseColorMap.value.size % courseColors.length
+    courseColorMap.value.set(courseName, courseColors[colorIndex])
+  }
+
+  return courseColorMap.value.get(courseName)
+}
+
 /** 获取单元格样式 */
 function getCellStyle({ row, column, rowIndex, columnIndex }) {
   if (columnIndex === 0) {
-    return { 
+    return {
       backgroundColor: '#f5f7fa',
       fontWeight: 'bold',
       textAlign: 'center'
     }
   }
-  return { 
+  return {
     minHeight: '80px',
     padding: '8px'
   }
@@ -217,6 +309,42 @@ onMounted(() => {
 <style scoped lang="scss">
 .app-container {
   padding: 20px;
+}
+
+.credit-card {
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+
+  .credit-info {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 20px 0;
+
+    .credit-item {
+      display: flex;
+      align-items: baseline;
+      text-align: center;
+
+      .credit-label {
+        font-size: 14px;
+        margin-right: 8px;
+        opacity: 0.9;
+      }
+
+      .credit-value {
+        font-size: 32px;
+        font-weight: bold;
+        margin-right: 4px;
+      }
+
+      .credit-unit {
+        font-size: 16px;
+        opacity: 0.8;
+      }
+    }
+  }
 }
 
 .card-header {
@@ -244,66 +372,48 @@ onMounted(() => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  box-shadow: none;
   cursor: pointer;
   transition: all 0.3s;
-  
-  &:hover {
-    transform: scale(1.02);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  }
+  border: 1px solid;
+  position: relative;
 
   .course-name {
     font-weight: bold;
     font-size: 14px;
     margin-bottom: 4px;
-    color: #fff;
+    color: #222;
     word-break: break-all;
+    text-align: center;
+  }
+
+  .course-teacher {
+    font-size: 13px;
+    color: #1890ff;
+    margin-bottom: 2px;
     text-align: center;
   }
 
   .course-time {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.9);
+    color: #555;
     text-align: center;
   }
 
-  &.monday {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  }
-
-  &.tuesday {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  }
-
-  &.wednesday {
-    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  }
-
-  &.thursday {
-    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-  }
-
-  &.friday {
-    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-  }
-
-  &.saturday {
-    background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
-  }
-
-  &.sunday {
-    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-    color: #333;
-    
-    .course-name {
-      color: #333;
-    }
-    
-    .course-time {
-      color: #666;
-    }
+  .conflict-indicator {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    font-size: 12px;
+    animation: blink 1s infinite;
   }
 }
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0.3; }
+}
+
 
 .empty-tip {
   margin-top: 40px;

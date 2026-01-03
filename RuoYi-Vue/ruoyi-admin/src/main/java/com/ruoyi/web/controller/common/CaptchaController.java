@@ -75,7 +75,18 @@ public class CaptchaController
             image = captchaProducer.createImage(capStr);
         }
 
-        redisCache.setCacheObject(verifyKey, code, Constants.CAPTCHA_EXPIRATION, TimeUnit.MINUTES);
+        // 尝试将验证码存储到Redis，如果Redis不可用则记录日志但继续生成验证码
+        try
+        {
+            redisCache.setCacheObject(verifyKey, code, Constants.CAPTCHA_EXPIRATION, TimeUnit.MINUTES);
+        }
+        catch (Exception e)
+        {
+            // Redis连接失败时记录日志，但不影响验证码图片的生成
+            System.err.println("Redis连接失败，验证码无法存储到缓存: " + e.getMessage());
+            e.printStackTrace();
+        }
+        
         // 转换流信息写出
         FastByteArrayOutputStream os = new FastByteArrayOutputStream();
         try

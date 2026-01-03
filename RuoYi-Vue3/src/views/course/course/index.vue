@@ -108,6 +108,7 @@
       <el-table-column label="授课教师" align="center" prop="teacherName" />
       <el-table-column label="课程容量" align="center" prop="capacity" />
       <el-table-column label="已选人数" align="center" prop="enrolledNum" />
+      <el-table-column label="学分" align="center" prop="credits" />
       <el-table-column label="课程状态(0=可选,1=已满)" align="center" prop="status">
         <template #default="scope">
           <dict-tag :options="biz_course_status" :value="scope.row.status"/>
@@ -143,6 +144,9 @@
         </el-form-item>
         <el-form-item label="课程容量" prop="capacity">
           <el-input v-model="form.capacity" placeholder="请输入课程容量" />
+        </el-form-item>
+        <el-form-item label="学分" prop="credits">
+          <el-input-number v-model="form.credits" :min="0" :max="10" placeholder="请输入学分" />
         </el-form-item>
         <el-form-item label="课程状态(0=可选,1=已满)" prop="status">
           <el-radio-group v-model="form.status">
@@ -274,6 +278,7 @@ function reset() {
     teacherName: null,
     capacity: null,
     enrolledNum: null,
+    credits: 0,
     status: null,
     createBy: null,
     createTime: null

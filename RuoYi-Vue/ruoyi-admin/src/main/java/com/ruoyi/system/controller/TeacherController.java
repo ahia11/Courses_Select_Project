@@ -101,4 +101,39 @@ public class TeacherController extends BaseController
     {
         return toAjax(teacherService.deleteTeacherByTeacherIds(teacherIds));
     }
+
+    /**
+     * 查询当前老师自己教授的课程列表（允许已登录用户访问，内部会校验教师身份）
+     */
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/myCourses")
+    public TableDataInfo myCourses()
+    {
+        startPage();
+        List<com.ruoyi.system.domain.Course> list = teacherService.selectMyCourses();
+        return getDataTable(list);
+    }
+
+    /**
+     * 查询当前老师所带课程的学生名单（允许已登录用户访问，内部会校验教师身份）
+     */
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/myStudents")
+    public TableDataInfo myStudents()
+    {
+        startPage();
+        List<com.ruoyi.system.domain.Enrollment> list = teacherService.selectMyStudents();
+        return getDataTable(list);
+    }
+
+    /**
+     * 查询当前老师的课表（允许已登录用户访问，内部会校验教师身份）
+     */
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/mySchedule")
+    public AjaxResult mySchedule()
+    {
+        List<com.ruoyi.system.domain.ScheduleWithCourse> list = teacherService.selectMySchedule();
+        return success(list);
+    }
 }

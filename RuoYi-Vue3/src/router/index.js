@@ -84,19 +84,6 @@ export const constantRoutes = [
       }
     ]
   },
-  {
-    path: '/enrollment',
-    component: Layout,
-    redirect: '/enrollment/schedule',
-    children: [
-      {
-        path: 'schedule',
-        component: () => import('@/views/enrollment/schedule'),
-        name: 'MySchedule',
-        meta: { title: '我的课表', icon: 'calendar', affix: false }
-      }
-    ]
-  }
 ]
 
 // 动态路由，基于用户权限动态去加载

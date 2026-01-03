@@ -9,18 +9,26 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="冗余姓名" prop="studentName">
+      <el-form-item label="学生姓名" prop="studentName">
         <el-input
           v-model="queryParams.studentName"
-          placeholder="请输入冗余姓名"
+          placeholder="请输入学生姓名"
           clearable
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="冗余课名" prop="courseName">
+      <el-form-item label="课程名称" prop="courseName">
         <el-input
           v-model="queryParams.courseName"
-          placeholder="请输入冗余课名"
+          placeholder="请输入课程名称"
+          clearable
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="任课教师" prop="teacherName">
+        <el-input
+          v-model="queryParams.teacherName"
+          placeholder="请输入任课教师"
           clearable
           @keyup.enter="handleQuery"
         />
@@ -86,9 +94,10 @@
     <el-table v-loading="loading" :data="enrollmentList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="选课记录ID" align="center" prop="enrollmentId" />
-      <el-table-column label="冗余学号" align="center" prop="studentNo" />
-      <el-table-column label="冗余姓名" align="center" prop="studentName" />
-      <el-table-column label="冗余课名" align="center" prop="courseName" />
+      <el-table-column label="学号" align="center" prop="studentNo" />
+      <el-table-column label="学生姓名" align="center" prop="studentName" />
+      <el-table-column label="课程名称" align="center" prop="courseName" />
+      <el-table-column label="任课教师" align="center" prop="teacherName" />
       <el-table-column label="选课时间" align="center" prop="enrollTime" width="180">
         <template #default="scope">
           <span>{{ parseTime(scope.row.enrollTime, '{y}-{m}-{d}') }}</span>
@@ -153,6 +162,7 @@ const data = reactive({
     studentNo: null,
     studentName: null,
     courseName: null,
+    teacherName: null,
     enrollTime: null
   },
   rules: {

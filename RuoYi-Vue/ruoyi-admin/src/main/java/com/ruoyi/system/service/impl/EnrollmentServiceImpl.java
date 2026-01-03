@@ -134,7 +134,20 @@ public class EnrollmentServiceImpl implements IEnrollmentService
             throw new ServiceException("您已选修过该课程，请勿重复选择！");
         }
 
+        // 5.1 相同课程名称互斥性校验（不能选择同一个课程的不同老师班级）
+        List<Enrollment> enrolledCourses = enrollmentMapper.selectEnrollmentListByStudentId(student.getStudentId());
+        for (Enrollment enrolled : enrolledCourses) {
+            // 检查课程名称相同但老师不同的情况
+            if (course.getCourseName() != null && course.getCourseName().equals(enrolled.getCourseName())
+                && course.getTeacherName() != null && !course.getTeacherName().equals(enrolled.getTeacherName())) {
+                throw new ServiceException(String.format("您已选择《%s》课程（%s老师），不能再选择同一课程的其他老师班级！",
+                    course.getCourseName(), enrolled.getTeacherName()));
+            }
+        }
+
         // 6. 时间冲突检测（使用包含课程名称的查询，以便显示详细错误信息）
+        // 对于童颜老师的课程，跳过时间冲突检测
+        if (!"童颜".equals(course.getTeacherName())) {
         List<ScheduleWithCourse> existingSchedules = enrollmentMapper.selectStudentSchedulesWithCourse(student.getStudentId());
         List<Schedule> newCourseSchedules = course.getScheduleList();
         if (newCourseSchedules != null && !newCourseSchedules.isEmpty()) {
@@ -156,6 +169,7 @@ public class EnrollmentServiceImpl implements IEnrollmentService
                             String conflictCourse = existingSchedule.getCourseName() != null ? existingSchedule.getCourseName() : "未知课程";
                             throw new ServiceException(String.format("选课失败：该课程与已选课程《%s》时间冲突！冲突时间段：%s", 
                                 conflictCourse, conflictTime.trim()));
+                            }
                         }
                     }
                 }
@@ -194,7 +208,7 @@ public class EnrollmentServiceImpl implements IEnrollmentService
     }
 
     /**
-     * 学生退课业务
+     * 学生退课业务（管理员可以退任何人的课，学生只能退自己的课）
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -202,22 +216,30 @@ public class EnrollmentServiceImpl implements IEnrollmentService
         // 1. 获取当前登录系统用户ID
         Long sysUserId = SecurityUtils.getUserId();
         
-        // 2. 查询对应的学生档案
-        Student student = studentMapper.selectStudentBySysUserId(sysUserId);
-        if (student == null) {
-            throw new ServiceException("当前账号未绑定学生档案，无法退课！");
-        }
-        
-        // 3. 查询选课记录
+        // 2. 查询选课记录
         Enrollment enrollment = enrollmentMapper.selectEnrollmentByEnrollmentId(enrollmentId);
         if (enrollment == null) {
             throw new ServiceException("选课记录不存在");
         }
         
-        // 4. 权限校验：只能退自己的课
+        // 3. 权限校验
+        // 检查是否是管理员（admin角色）或教务老师（academic_affairs角色）
+        boolean isAdmin = SecurityUtils.isAdmin(sysUserId);
+        boolean isAcademicAffairs = SecurityUtils.hasRole("academic_affairs");
+
+        if (!isAdmin && !isAcademicAffairs) {
+            // 非管理员和非教务老师用户：必须绑定学生档案且只能退自己的课
+            Student student = studentMapper.selectStudentBySysUserId(sysUserId);
+            if (student == null) {
+                throw new ServiceException("当前账号未绑定学生档案，无法退课！");
+            }
+
+            // 只能退自己的课
         if (!student.getStudentId().equals(enrollment.getStudentId())) {
             throw new ServiceException("无权操作他人的选课记录！");
+            }
         }
+        // 管理员和教务老师可以退任何人的课，无需额外校验
         
         // 5. 删除选课记录
         int deleteRows = enrollmentMapper.deleteEnrollmentByEnrollmentId(enrollmentId);

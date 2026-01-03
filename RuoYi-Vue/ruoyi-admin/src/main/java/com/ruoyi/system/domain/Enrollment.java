@@ -38,6 +38,14 @@ public class Enrollment extends BaseEntity
     @Excel(name = "冗余课名")
     private String courseName;
 
+    /** 任课教师 */
+    @Excel(name = "任课教师")
+    private String teacherName;
+
+    /** 学分 */
+    @Excel(name = "学分")
+    private Integer credits;
+
     /** 选课时间 */
     @JsonFormat(pattern = "yyyy-MM-dd")
     @Excel(name = "选课时间", width = 30, dateFormat = "yyyy-MM-dd")
@@ -98,9 +106,29 @@ public class Enrollment extends BaseEntity
         this.courseName = courseName;
     }
 
-    public String getCourseName() 
+    public String getCourseName()
     {
         return courseName;
+    }
+
+    public void setTeacherName(String teacherName)
+    {
+        this.teacherName = teacherName;
+    }
+
+    public String getTeacherName()
+    {
+        return teacherName;
+    }
+
+    public void setCredits(Integer credits)
+    {
+        this.credits = credits;
+    }
+
+    public Integer getCredits()
+    {
+        return credits;
     }
 
     public void setEnrollTime(Date enrollTime) 
@@ -122,6 +150,8 @@ public class Enrollment extends BaseEntity
             .append("studentNo", getStudentNo())
             .append("studentName", getStudentName())
             .append("courseName", getCourseName())
+            .append("teacherName", getTeacherName())
+            .append("credits", getCredits())
             .append("enrollTime", getEnrollTime())
             .toString();
     }

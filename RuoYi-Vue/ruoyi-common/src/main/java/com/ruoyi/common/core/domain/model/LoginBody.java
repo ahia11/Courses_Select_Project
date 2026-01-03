@@ -27,6 +27,7 @@ public class LoginBody
      */
     private String uuid;
 
+
     public String getUsername()
     {
         return username;
@@ -66,4 +67,5 @@ public class LoginBody
     {
         this.uuid = uuid;
     }
+
 }

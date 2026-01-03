@@ -2,6 +2,7 @@ package com.ruoyi.system.service;
 
 import java.util.List;
 import com.ruoyi.system.domain.Course;
+import com.ruoyi.system.domain.CourseGroup;
 
 /**
  * 课程班级信息Service接口
@@ -21,11 +22,19 @@ public interface ICourseService
 
     /**
      * 查询课程班级信息列表
-     * 
+     *
      * @param course 课程班级信息
      * @return 课程班级信息集合
      */
     public List<Course> selectCourseList(Course course);
+
+    /**
+     * 查询课程分组列表（按课程名称分组，菜单式显示）
+     *
+     * @param course 课程班级信息
+     * @return 课程分组集合
+     */
+    public List<CourseGroup> selectCourseGroupList(Course course);
 
     /**
      * 新增课程班级信息

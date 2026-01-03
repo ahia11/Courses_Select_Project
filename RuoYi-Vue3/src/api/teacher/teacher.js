@@ -42,3 +42,29 @@ export function delTeacher(teacherId) {
     method: 'delete'
   })
 }
+
+// 查询当前老师自己教授的课程列表
+export function listMyCourses(query) {
+  return request({
+    url: '/teacher/teacher/myCourses',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询当前老师所带课程的学生名单
+export function listMyStudents(query) {
+  return request({
+    url: '/teacher/teacher/myStudents',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询当前老师的课表
+export function getMySchedule() {
+  return request({
+    url: '/teacher/teacher/mySchedule',
+    method: 'get'
+  })
+}

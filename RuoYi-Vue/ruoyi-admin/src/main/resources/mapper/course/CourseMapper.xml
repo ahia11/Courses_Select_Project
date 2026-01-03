@@ -13,6 +13,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="capacity"    column="capacity"    />
         <result property="enrolledNum"    column="enrolled_num"    />
         <result property="status"    column="status"    />
+        <result property="credits"    column="credits"    />
         <result property="createBy"    column="create_by"    />
         <result property="createTime"    column="create_time"    />
     </resultMap>
@@ -30,7 +31,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectCourseVo">
-        select course_id, course_code, course_name, class_no, teacher_name, capacity, enrolled_num, status, create_by, create_time from biz_course
+        select course_id, course_code, course_name, class_no, teacher_name, capacity, enrolled_num, status, credits, create_by, create_time from biz_course
     </sql>
 
     <select id="selectCourseList" parameterType="Course" resultMap="CourseResult">
@@ -46,7 +47,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
     
     <select id="selectCourseByCourseId" parameterType="Long" resultMap="CourseScheduleResult">
-        select course_id, course_code, course_name, class_no, teacher_name, capacity, enrolled_num, status, create_by, create_time
+        select course_id, course_code, course_name, class_no, teacher_name, capacity, enrolled_num, status, credits, create_by, create_time
         from biz_course
         where course_id = #{courseId}
     </select>
@@ -67,6 +68,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="capacity != null">capacity,</if>
             <if test="enrolledNum != null">enrolled_num,</if>
             <if test="status != null">status,</if>
+            <if test="credits != null">credits,</if>
             <if test="createBy != null">create_by,</if>
             <if test="createTime != null">create_time,</if>
          </trim>
@@ -78,6 +80,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="capacity != null">#{capacity},</if>
             <if test="enrolledNum != null">#{enrolledNum},</if>
             <if test="status != null">#{status},</if>
+            <if test="credits != null">#{credits},</if>
             <if test="createBy != null">#{createBy},</if>
             <if test="createTime != null">#{createTime},</if>
          </trim>
@@ -93,6 +96,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="capacity != null">capacity = #{capacity},</if>
             <if test="enrolledNum != null">enrolled_num = #{enrolledNum},</if>
             <if test="status != null">status = #{status},</if>
+            <if test="credits != null">credits = #{credits},</if>
             <if test="createBy != null">create_by = #{createBy},</if>
             <if test="createTime != null">create_time = #{createTime},</if>
         </trim>

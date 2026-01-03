@@ -47,6 +47,10 @@ public class Course extends BaseEntity
     @Excel(name = "课程状态(0=可选,1=已满)")
     private String status;
 
+    /** 学分 */
+    @Excel(name = "学分")
+    private Integer credits;
+
     /** 排课时间信息 */
     private List<Schedule> scheduleList;
 
@@ -130,6 +134,16 @@ public class Course extends BaseEntity
         return status;
     }
 
+    public void setCredits(Integer credits) 
+    {
+        this.credits = credits;
+    }
+
+    public Integer getCredits() 
+    {
+        return credits;
+    }
+
     public List<Schedule> getScheduleList()
     {
         return scheduleList;
@@ -151,6 +165,7 @@ public class Course extends BaseEntity
             .append("capacity", getCapacity())
             .append("enrolledNum", getEnrolledNum())
             .append("status", getStatus())
+            .append("credits", getCredits())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
             .append("scheduleList", getScheduleList())

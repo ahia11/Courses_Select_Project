@@ -18,6 +18,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.enums.BusinessType;
 import com.ruoyi.system.domain.Course;
 import com.ruoyi.system.service.ICourseService;
+import com.ruoyi.system.domain.CourseGroup;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
 
@@ -54,12 +55,24 @@ public class CourseController extends BaseController
     public TableDataInfo market(Course course)
     {
         startPage();
-        // 只查询可选状态的课程（status='0'）
-        if (course.getStatus() == null) {
-            course.setStatus("0");
-        }
+        // 查询所有状态的课程，让前端根据人数和状态决定是否可以选择
+        // 注释掉强制设置status='0'的逻辑
+        // if (course.getStatus() == null) {
+        //     course.setStatus("0");
+        // }
         List<Course> list = courseService.selectCourseList(course);
         return getDataTable(list);
+    }
+
+    /**
+     * 查询课程分组列表（菜单式显示，允许已登录用户访问）
+     */
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/market-grouped")
+    public AjaxResult marketGrouped(Course course)
+    {
+        List<CourseGroup> list = courseService.selectCourseGroupList(course);
+        return AjaxResult.success(list);
     }
 
     /**

@@ -58,4 +58,28 @@ public interface TeacherMapper
      * @return 结果
      */
     public int deleteTeacherByTeacherIds(Long[] teacherIds);
+
+    /**
+     * 根据系统用户ID查询教师档案
+     * 
+     * @param sysUserId 系统用户ID
+     * @return 教师档案
+     */
+    public Teacher selectTeacherBySysUserId(Long sysUserId);
+
+    /**
+     * 查询老师自己教授的课程列表
+     * 
+     * @param teacherName 教师姓名
+     * @return 课程列表
+     */
+    public List<com.ruoyi.system.domain.Course> selectCoursesByTeacherName(String teacherName);
+
+    /**
+     * 查询老师所带课程的学生名单
+     * 
+     * @param teacherName 教师姓名
+     * @return 选课记录列表
+     */
+    public List<com.ruoyi.system.domain.Enrollment> selectStudentsByTeacherName(String teacherName);
 }
