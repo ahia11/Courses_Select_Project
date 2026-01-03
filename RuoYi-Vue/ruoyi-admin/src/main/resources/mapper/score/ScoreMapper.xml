@@ -152,9 +152,27 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
 
     <select id="selectScoreListByCourseId" parameterType="Long" resultMap="ScoreResult">
-        <include refid="selectScoreVo"/>
-        where s.course_id = #{courseId}
-        order by s.record_time desc
+        select 
+            s.score_id, 
+            e.enrollment_id, 
+            e.student_id, 
+            e.student_no, 
+            e.student_name,
+            e.course_id, 
+            c.course_name, 
+            c.teacher_name, 
+            s.usual_score, 
+            s.final_score,
+            s.usual_weight, 
+            s.final_weight, 
+            s.total_score, 
+            s.grade, 
+            s.record_time
+        from biz_enrollment e
+        inner join biz_course c on e.course_id = c.course_id
+        left join biz_score s on e.enrollment_id = s.enrollment_id
+        where e.course_id = #{courseId}
+        order by e.student_no
     </select>
 
 </mapper>

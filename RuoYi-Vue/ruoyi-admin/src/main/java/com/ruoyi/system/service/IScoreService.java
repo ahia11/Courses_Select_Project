@@ -98,4 +98,17 @@ public interface IScoreService
      * @return 结果
      */
     public int batchInsertScores(List<Score> scoreList);
+
+    /**
+     * 批量保存成绩（新增或更新）
+     *
+     * @param scoreList 成绩信息列表
+     * @return 结果
+     */
+    public int batchSaveScores(List<Score> scoreList);
 }
+
+
+
+
+

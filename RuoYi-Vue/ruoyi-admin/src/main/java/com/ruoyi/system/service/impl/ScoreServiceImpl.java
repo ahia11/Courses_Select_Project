@@ -72,7 +72,7 @@ public class ScoreServiceImpl implements IScoreService
     }
 
     /**
-     * 通过课程ID查询成绩列表
+     * 通过课程ID查询成绩列表（包括未录入成绩的学生）
      *
      * @param courseId 课程ID
      * @return 成绩信息集合
@@ -80,7 +80,17 @@ public class ScoreServiceImpl implements IScoreService
     @Override
     public List<Score> selectScoreListByCourseId(Long courseId)
     {
-        return scoreMapper.selectScoreListByCourseId(courseId);
+        List<Score> scoreList = scoreMapper.selectScoreListByCourseId(courseId);
+        // 为没有成绩的学生设置默认权重
+        for (Score score : scoreList) {
+            if (score.getUsualWeight() == null) {
+                score.setUsualWeight(BigDecimal.valueOf(30)); // 默认平时分比例30%
+            }
+            if (score.getFinalWeight() == null) {
+                score.setFinalWeight(BigDecimal.valueOf(70)); // 默认期末比例70%
+            }
+        }
+        return scoreList;
     }
 
     /**
@@ -160,9 +170,8 @@ public class ScoreServiceImpl implements IScoreService
         // 设置总成绩（保留一位小数）
         score.setTotalScore(totalScore.setScale(1, RoundingMode.HALF_UP));
 
-        // 根据总成绩确定等级
-        String grade = calculateGrade(totalScore);
-        score.setGrade(grade);
+        // 不设置等级（用户不需要等级评定）
+        // score.setGrade(null);
 
         return score;
     }
@@ -183,6 +192,40 @@ public class ScoreServiceImpl implements IScoreService
             Score calculatedScore = calculateTotalScoreAndGrade(score);
             calculatedScore.setRecordTime(DateUtils.getNowDate());
             rows += scoreMapper.insertScore(calculatedScore);
+        }
+        return rows;
+    }
+
+    /**
+     * 批量保存成绩（新增或更新）
+     *
+     * @param scoreList 成绩信息列表
+     * @return 结果
+     */
+    @Transactional
+    @Override
+    public int batchSaveScores(List<Score> scoreList)
+    {
+        int rows = 0;
+        for (Score score : scoreList) {
+            // 计算总成绩和等级
+            Score calculatedScore = calculateTotalScoreAndGrade(score);
+            
+            // 检查是否已存在成绩记录
+            Score existingScore = null;
+            if (score.getEnrollmentId() != null) {
+                existingScore = scoreMapper.selectScoreByEnrollmentId(score.getEnrollmentId());
+            }
+            
+            if (existingScore != null) {
+                // 更新现有记录
+                calculatedScore.setScoreId(existingScore.getScoreId());
+                rows += scoreMapper.updateScore(calculatedScore);
+            } else {
+                // 新增记录
+                calculatedScore.setRecordTime(DateUtils.getNowDate());
+                rows += scoreMapper.insertScore(calculatedScore);
+            }
         }
         return rows;
     }
@@ -218,3 +261,8 @@ public class ScoreServiceImpl implements IScoreService
         }
     }
 }
+
+
+
+
+

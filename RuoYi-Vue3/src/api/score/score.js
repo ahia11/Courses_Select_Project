@@ -85,3 +85,17 @@ export function calculateScore(data) {
   })
 }
 
+// 批量保存成绩
+export function batchSaveScores(data) {
+  return request({
+    url: '/course/score/batch',
+    method: 'post',
+    data: data
+  })
+}
+
+
+
+
+
+

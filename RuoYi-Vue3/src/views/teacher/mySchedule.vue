@@ -25,7 +25,6 @@
             <template #default="scope">
               <div v-if="scope.row.monday" class="course-cell">
                 <div class="course-name">{{ scope.row.monday.courseName }}</div>
-                <div class="course-class">{{ scope.row.monday.classNo || '' }}</div>
                 <div class="course-time">{{ scope.row.monday.weekRange }}</div>
               </div>
             </template>
@@ -34,7 +33,6 @@
             <template #default="scope">
               <div v-if="scope.row.tuesday" class="course-cell">
                 <div class="course-name">{{ scope.row.tuesday.courseName }}</div>
-                <div class="course-class">{{ scope.row.tuesday.classNo || '' }}</div>
                 <div class="course-time">{{ scope.row.tuesday.weekRange }}</div>
               </div>
             </template>
@@ -43,7 +41,6 @@
             <template #default="scope">
               <div v-if="scope.row.wednesday" class="course-cell">
                 <div class="course-name">{{ scope.row.wednesday.courseName }}</div>
-                <div class="course-class">{{ scope.row.wednesday.classNo || '' }}</div>
                 <div class="course-time">{{ scope.row.wednesday.weekRange }}</div>
               </div>
             </template>
@@ -52,7 +49,6 @@
             <template #default="scope">
               <div v-if="scope.row.thursday" class="course-cell">
                 <div class="course-name">{{ scope.row.thursday.courseName }}</div>
-                <div class="course-class">{{ scope.row.thursday.classNo || '' }}</div>
                 <div class="course-time">{{ scope.row.thursday.weekRange }}</div>
               </div>
             </template>
@@ -61,7 +57,6 @@
             <template #default="scope">
               <div v-if="scope.row.friday" class="course-cell">
                 <div class="course-name">{{ scope.row.friday.courseName }}</div>
-                <div class="course-class">{{ scope.row.friday.classNo || '' }}</div>
                 <div class="course-time">{{ scope.row.friday.weekRange }}</div>
               </div>
             </template>

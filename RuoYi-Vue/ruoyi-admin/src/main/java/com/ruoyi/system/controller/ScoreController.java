@@ -143,4 +143,15 @@ public class ScoreController extends BaseController
         Score calculatedScore = scoreService.calculateTotalScoreAndGrade(score);
         return AjaxResult.success(calculatedScore);
     }
+
+    /**
+     * 批量保存成绩信息
+     */
+    @PreAuthorize("@ss.hasPermi('course:score:edit')")
+    @Log(title = "成绩信息", businessType = BusinessType.UPDATE)
+    @PostMapping("/batch")
+    public AjaxResult batchSave(@RequestBody List<Score> scoreList)
+    {
+        return toAjax(scoreService.batchSaveScores(scoreList));
+    }
 }

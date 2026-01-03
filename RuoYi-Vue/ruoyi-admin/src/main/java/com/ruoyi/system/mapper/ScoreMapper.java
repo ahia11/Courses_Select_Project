@@ -107,3 +107,8 @@ public interface ScoreMapper
      */
     public int batchInsertScores(List<Score> scoreList);
 }
+
+
+
+
+
