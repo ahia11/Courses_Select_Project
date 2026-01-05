@@ -96,7 +96,14 @@ function handleLogin() {
         Cookies.remove("rememberMe");
       }
       // 调用action的登录方法
-      userStore.login(loginForm.value).then(() => {
+      const userInfo = {
+        username: loginForm.value.username,
+        password: encrypt(loginForm.value.password),
+        rememberMe: loginForm.value.rememberMe,
+        code: loginForm.value.code,
+        uuid: loginForm.value.uuid
+      }
+      userStore.login(userInfo).then(() => {
         const query = route.query;
         const otherQueryParams = Object.keys(query).reduce((acc, cur) => {
           if (cur !== "redirect") {
