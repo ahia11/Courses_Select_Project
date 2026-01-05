@@ -18,8 +18,7 @@ import com.ruoyi.system.service.IScoreService;
  * @date 2025-12-31
  */
 @Service
-public class ScoreServiceImpl implements IScoreService
-{
+public class ScoreServiceImpl implements IScoreService {
     @Autowired
     private ScoreMapper scoreMapper;
 
@@ -30,8 +29,7 @@ public class ScoreServiceImpl implements IScoreService
      * @return 成绩信息
      */
     @Override
-    public Score selectScoreByScoreId(Long scoreId)
-    {
+    public Score selectScoreByScoreId(Long scoreId) {
         return scoreMapper.selectScoreByScoreId(scoreId);
     }
 
@@ -42,8 +40,7 @@ public class ScoreServiceImpl implements IScoreService
      * @return 成绩信息
      */
     @Override
-    public List<Score> selectScoreList(Score score)
-    {
+    public List<Score> selectScoreList(Score score) {
         return scoreMapper.selectScoreList(score);
     }
 
@@ -54,8 +51,7 @@ public class ScoreServiceImpl implements IScoreService
      * @return 成绩信息
      */
     @Override
-    public Score selectScoreByEnrollmentId(Long enrollmentId)
-    {
+    public Score selectScoreByEnrollmentId(Long enrollmentId) {
         return scoreMapper.selectScoreByEnrollmentId(enrollmentId);
     }
 
@@ -66,8 +62,7 @@ public class ScoreServiceImpl implements IScoreService
      * @return 成绩信息集合
      */
     @Override
-    public List<Score> selectScoreListByStudentId(Long studentId)
-    {
+    public List<Score> selectScoreListByStudentId(Long studentId) {
         return scoreMapper.selectScoreListByStudentId(studentId);
     }
 
@@ -78,8 +73,7 @@ public class ScoreServiceImpl implements IScoreService
      * @return 成绩信息集合
      */
     @Override
-    public List<Score> selectScoreListByCourseId(Long courseId)
-    {
+    public List<Score> selectScoreListByCourseId(Long courseId) {
         List<Score> scoreList = scoreMapper.selectScoreListByCourseId(courseId);
         // 为没有成绩的学生设置默认权重
         for (Score score : scoreList) {
@@ -100,8 +94,7 @@ public class ScoreServiceImpl implements IScoreService
      * @return 结果
      */
     @Override
-    public int insertScore(Score score)
-    {
+    public int insertScore(Score score) {
         // 计算总成绩和等级
         Score calculatedScore = calculateTotalScoreAndGrade(score);
         calculatedScore.setRecordTime(DateUtils.getNowDate());
@@ -115,8 +108,7 @@ public class ScoreServiceImpl implements IScoreService
      * @return 结果
      */
     @Override
-    public int updateScore(Score score)
-    {
+    public int updateScore(Score score) {
         // 重新计算总成绩和等级
         Score calculatedScore = calculateTotalScoreAndGrade(score);
         return scoreMapper.updateScore(calculatedScore);
@@ -129,8 +121,7 @@ public class ScoreServiceImpl implements IScoreService
      * @return 结果
      */
     @Override
-    public int deleteScoreByScoreIds(Long[] scoreIds)
-    {
+    public int deleteScoreByScoreIds(Long[] scoreIds) {
         return scoreMapper.deleteScoreByScoreIds(scoreIds);
     }
 
@@ -141,8 +132,7 @@ public class ScoreServiceImpl implements IScoreService
      * @return 结果
      */
     @Override
-    public int deleteScoreByScoreId(Long scoreId)
-    {
+    public int deleteScoreByScoreId(Long scoreId) {
         return scoreMapper.deleteScoreByScoreId(scoreId);
     }
 
@@ -153,8 +143,7 @@ public class ScoreServiceImpl implements IScoreService
      * @return 计算后的成绩信息
      */
     @Override
-    public Score calculateTotalScoreAndGrade(Score score)
-    {
+    public Score calculateTotalScoreAndGrade(Score score) {
         // 获取成绩权重
         BigDecimal usualWeight = score.getUsualWeight() != null ? score.getUsualWeight() : BigDecimal.ZERO;
         BigDecimal finalWeight = score.getFinalWeight() != null ? score.getFinalWeight() : BigDecimal.ZERO;
@@ -184,8 +173,7 @@ public class ScoreServiceImpl implements IScoreService
      */
     @Transactional
     @Override
-    public int batchInsertScores(List<Score> scoreList)
-    {
+    public int batchInsertScores(List<Score> scoreList) {
         int rows = 0;
         for (Score score : scoreList) {
             // 计算总成绩和等级
@@ -196,27 +184,31 @@ public class ScoreServiceImpl implements IScoreService
         return rows;
     }
 
-    /**
-     * 批量保存成绩（新增或更新）
-     *
-     * @param scoreList 成绩信息列表
-     * @return 结果
-     */
     @Transactional
     @Override
-    public int batchSaveScores(List<Score> scoreList)
-    {
+    public int batchSaveScores(List<Score> scoreList) {
         int rows = 0;
         for (Score score : scoreList) {
             // 计算总成绩和等级
             Score calculatedScore = calculateTotalScoreAndGrade(score);
-            
-            // 检查是否已存在成绩记录
+
+            // 1. 尝试根据 EnrollmentID 查找
             Score existingScore = null;
             if (score.getEnrollmentId() != null) {
                 existingScore = scoreMapper.selectScoreByEnrollmentId(score.getEnrollmentId());
             }
-            
+
+            // 2. 如果没找到，尝试根据 StudentID + CourseID 查找 (双重保险)
+            if (existingScore == null && score.getStudentId() != null && score.getCourseId() != null) {
+                Score queryParams = new Score();
+                queryParams.setStudentId(score.getStudentId());
+                queryParams.setCourseId(score.getCourseId());
+                List<Score> duplicates = scoreMapper.selectScoreList(queryParams);
+                if (duplicates != null && !duplicates.isEmpty()) {
+                    existingScore = duplicates.get(0); // 取第一条作为现有记录
+                }
+            }
+
             if (existingScore != null) {
                 // 更新现有记录
                 calculatedScore.setScoreId(existingScore.getScoreId());
@@ -224,7 +216,20 @@ public class ScoreServiceImpl implements IScoreService
             } else {
                 // 新增记录
                 calculatedScore.setRecordTime(DateUtils.getNowDate());
-                rows += scoreMapper.insertScore(calculatedScore);
+                try {
+                    rows += scoreMapper.insertScore(calculatedScore);
+                } catch (org.springframework.dao.DuplicateKeyException e) {
+                    // 3. 捕获并发导致的唯一键冲突，降级为更新
+                    Score queryParams = new Score();
+                    queryParams.setStudentId(score.getStudentId());
+                    queryParams.setCourseId(score.getCourseId());
+                    List<Score> retryList = scoreMapper.selectScoreList(queryParams);
+                    if (retryList != null && !retryList.isEmpty()) {
+                        Score retryScore = retryList.get(0);
+                        calculatedScore.setScoreId(retryScore.getScoreId());
+                        rows += scoreMapper.updateScore(calculatedScore);
+                    }
+                }
             }
         }
         return rows;
@@ -236,8 +241,7 @@ public class ScoreServiceImpl implements IScoreService
      * @param totalScore 总成绩
      * @return 等级
      */
-    private String calculateGrade(BigDecimal totalScore)
-    {
+    private String calculateGrade(BigDecimal totalScore) {
         if (totalScore.compareTo(BigDecimal.valueOf(95)) >= 0) {
             return "A+";
         } else if (totalScore.compareTo(BigDecimal.valueOf(90)) >= 0) {
@@ -261,13 +265,3 @@ public class ScoreServiceImpl implements IScoreService
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
