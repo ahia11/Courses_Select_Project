@@ -136,7 +136,7 @@ public class CourseServiceImpl implements ICourseService
 
     /**
      * 删除课程班级信息信息
-     * 
+     *
      * @param courseId 课程班级信息主键
      * @return 结果
      */

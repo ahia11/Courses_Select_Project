@@ -20,6 +20,8 @@ import com.ruoyi.system.domain.Score;
 import com.ruoyi.system.service.IScoreService;
 import com.ruoyi.common.utils.poi.ExcelUtil;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.system.domain.Student;
+import com.ruoyi.system.service.IStudentService;
 
 /**
  * 成绩信息Controller
@@ -29,18 +31,19 @@ import com.ruoyi.common.core.page.TableDataInfo;
  */
 @RestController
 @RequestMapping("/course/score")
-public class ScoreController extends BaseController
-{
+public class ScoreController extends BaseController {
     @Autowired
     private IScoreService scoreService;
+
+    @Autowired
+    private IStudentService studentService;
 
     /**
      * 查询成绩信息列表
      */
     @PreAuthorize("@ss.hasPermi('course:score:list')")
     @GetMapping("/list")
-    public TableDataInfo list(Score score)
-    {
+    public TableDataInfo list(Score score) {
         startPage();
         List<Score> list = scoreService.selectScoreList(score);
         return getDataTable(list);
@@ -52,8 +55,7 @@ public class ScoreController extends BaseController
     @PreAuthorize("@ss.hasPermi('course:score:export')")
     @Log(title = "成绩信息", businessType = BusinessType.EXPORT)
     @PostMapping("/export")
-    public void export(HttpServletResponse response, Score score)
-    {
+    public void export(HttpServletResponse response, Score score) {
         List<Score> list = scoreService.selectScoreList(score);
         ExcelUtil<Score> util = new ExcelUtil<Score>(Score.class);
         util.exportExcel(response, list, "成绩信息数据");
@@ -64,8 +66,7 @@ public class ScoreController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('course:score:query')")
     @GetMapping(value = "/{scoreId}")
-    public AjaxResult getInfo(@PathVariable("scoreId") Long scoreId)
-    {
+    public AjaxResult getInfo(@PathVariable("scoreId") Long scoreId) {
         return AjaxResult.success(scoreService.selectScoreByScoreId(scoreId));
     }
 
@@ -75,8 +76,7 @@ public class ScoreController extends BaseController
     @PreAuthorize("@ss.hasPermi('course:score:add')")
     @Log(title = "成绩信息", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody Score score)
-    {
+    public AjaxResult add(@RequestBody Score score) {
         return toAjax(scoreService.insertScore(score));
     }
 
@@ -86,8 +86,7 @@ public class ScoreController extends BaseController
     @PreAuthorize("@ss.hasPermi('course:score:edit')")
     @Log(title = "成绩信息", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody Score score)
-    {
+    public AjaxResult edit(@RequestBody Score score) {
         return toAjax(scoreService.updateScore(score));
     }
 
@@ -97,8 +96,7 @@ public class ScoreController extends BaseController
     @PreAuthorize("@ss.hasPermi('course:score:remove')")
     @Log(title = "成绩信息", businessType = BusinessType.DELETE)
     @DeleteMapping("/{scoreIds}")
-    public AjaxResult remove(@PathVariable Long[] scoreIds)
-    {
+    public AjaxResult remove(@PathVariable Long[] scoreIds) {
         return toAjax(scoreService.deleteScoreByScoreIds(scoreIds));
     }
 
@@ -107,8 +105,7 @@ public class ScoreController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('course:score:query')")
     @GetMapping("/enrollment/{enrollmentId}")
-    public AjaxResult getScoreByEnrollmentId(@PathVariable("enrollmentId") Long enrollmentId)
-    {
+    public AjaxResult getScoreByEnrollmentId(@PathVariable("enrollmentId") Long enrollmentId) {
         return AjaxResult.success(scoreService.selectScoreByEnrollmentId(enrollmentId));
     }
 
@@ -117,8 +114,7 @@ public class ScoreController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('course:score:list')")
     @GetMapping("/student/{studentId}")
-    public AjaxResult getScoreListByStudentId(@PathVariable("studentId") Long studentId)
-    {
+    public AjaxResult getScoreListByStudentId(@PathVariable("studentId") Long studentId) {
         List<Score> list = scoreService.selectScoreListByStudentId(studentId);
         return AjaxResult.success(list);
     }
@@ -128,8 +124,7 @@ public class ScoreController extends BaseController
      */
     @PreAuthorize("@ss.hasPermi('course:score:list')")
     @GetMapping("/course/{courseId}")
-    public AjaxResult getScoreListByCourseId(@PathVariable("courseId") Long courseId)
-    {
+    public AjaxResult getScoreListByCourseId(@PathVariable("courseId") Long courseId) {
         List<Score> list = scoreService.selectScoreListByCourseId(courseId);
         return AjaxResult.success(list);
     }
@@ -138,8 +133,7 @@ public class ScoreController extends BaseController
      * 计算总成绩和等级
      */
     @PostMapping("/calculate")
-    public AjaxResult calculateScore(@RequestBody Score score)
-    {
+    public AjaxResult calculateScore(@RequestBody Score score) {
         Score calculatedScore = scoreService.calculateTotalScoreAndGrade(score);
         return AjaxResult.success(calculatedScore);
     }
@@ -150,8 +144,20 @@ public class ScoreController extends BaseController
     @PreAuthorize("@ss.hasPermi('course:score:edit')")
     @Log(title = "成绩信息", businessType = BusinessType.UPDATE)
     @PostMapping("/batch")
-    public AjaxResult batchSave(@RequestBody List<Score> scoreList)
-    {
+    public AjaxResult batchSave(@RequestBody List<Score> scoreList) {
         return toAjax(scoreService.batchSaveScores(scoreList));
+    }
+
+    /**
+     * 获取我的成绩列表
+     */
+    @GetMapping("/my-scores")
+    public AjaxResult getMyScores() {
+        Long userId = getUserId();
+        Student student = studentService.selectStudentBySysUserId(userId);
+        if (student == null) {
+            return AjaxResult.error("当前用户未绑定学生档案");
+        }
+        return AjaxResult.success(scoreService.selectScoreListByStudentId(student.getStudentId()));
     }
 }

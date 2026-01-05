@@ -9,8 +9,7 @@ import com.ruoyi.system.domain.Student;
  * @author dearX
  * @date 2025-12-24
  */
-public interface IStudentService 
-{
+public interface IStudentService {
     /**
      * 查询学生档案
      * 
@@ -58,4 +57,12 @@ public interface IStudentService
      * @return 结果
      */
     public int deleteStudentByStudentId(Long studentId);
+
+    /**
+     * 根据系统用户ID查询学生信息
+     * 
+     * @param sysUserId 系统用户ID
+     * @return 学生信息
+     */
+    public Student selectStudentBySysUserId(Long sysUserId);
 }

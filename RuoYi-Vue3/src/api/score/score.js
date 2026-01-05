@@ -94,6 +94,14 @@ export function batchSaveScores(data) {
   })
 }
 
+// 获取我的成绩列表
+export function getMyScores() {
+  return request({
+    url: '/course/score/my-scores',
+    method: 'get'
+  })
+}
+
 
 
 

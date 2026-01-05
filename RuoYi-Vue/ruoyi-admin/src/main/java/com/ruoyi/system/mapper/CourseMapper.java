@@ -90,7 +90,7 @@ public interface CourseMapper
 
     /**
      * 减少课程已选人数（退课时使用）
-     * 
+     *
      * @param courseId 课程ID
      * @return 结果
      */

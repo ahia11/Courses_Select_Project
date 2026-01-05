@@ -37,3 +37,8 @@ CREATE TABLE IF NOT EXISTS `biz_score` (
 -- 验证表是否创建成功
 -- SELECT * FROM biz_score LIMIT 1;
 
+
+
+
+
+

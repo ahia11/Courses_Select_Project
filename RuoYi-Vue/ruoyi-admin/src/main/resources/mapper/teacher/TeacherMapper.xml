@@ -105,6 +105,8 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="studentNo"    column="student_no"    />
         <result property="studentName"    column="student_name"    />
         <result property="courseName"    column="course_name"    />
+        <result property="teacherName"    column="teacher_name"    />
+        <result property="credits"    column="credits"    />
         <result property="enrollTime"    column="enroll_time"    />
     </resultMap>
 

@@ -180,6 +180,7 @@ const selectedCourseId = ref(null)
 const scoreList = ref([])
 const loading = ref(false)
 const saving = ref(false)
+const total = ref(0)
 const showWeightDialog = ref(false)
 const currentUsualWeight = ref(30) // 默认平时分比例
 const currentFinalWeight = ref(70) // 默认期末比例

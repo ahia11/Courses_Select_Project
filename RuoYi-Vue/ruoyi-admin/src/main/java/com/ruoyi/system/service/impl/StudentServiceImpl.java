@@ -15,8 +15,7 @@ import com.ruoyi.system.service.IStudentService;
  * @date 2025-12-24
  */
 @Service
-public class StudentServiceImpl implements IStudentService 
-{
+public class StudentServiceImpl implements IStudentService {
     @Autowired
     private StudentMapper studentMapper;
 
@@ -27,8 +26,7 @@ public class StudentServiceImpl implements IStudentService
      * @return 学生档案
      */
     @Override
-    public Student selectStudentByStudentId(Long studentId)
-    {
+    public Student selectStudentByStudentId(Long studentId) {
         return studentMapper.selectStudentByStudentId(studentId);
     }
 
@@ -39,8 +37,7 @@ public class StudentServiceImpl implements IStudentService
      * @return 学生档案
      */
     @Override
-    public List<Student> selectStudentList(Student student)
-    {
+    public List<Student> selectStudentList(Student student) {
         return studentMapper.selectStudentList(student);
     }
 
@@ -51,8 +48,7 @@ public class StudentServiceImpl implements IStudentService
      * @return 结果
      */
     @Override
-    public int insertStudent(Student student)
-    {
+    public int insertStudent(Student student) {
         student.setCreateTime(DateUtils.getNowDate());
         return studentMapper.insertStudent(student);
     }
@@ -64,8 +60,7 @@ public class StudentServiceImpl implements IStudentService
      * @return 结果
      */
     @Override
-    public int updateStudent(Student student)
-    {
+    public int updateStudent(Student student) {
         student.setUpdateTime(DateUtils.getNowDate());
         return studentMapper.updateStudent(student);
     }
@@ -77,8 +72,7 @@ public class StudentServiceImpl implements IStudentService
      * @return 结果
      */
     @Override
-    public int deleteStudentByStudentIds(Long[] studentIds)
-    {
+    public int deleteStudentByStudentIds(Long[] studentIds) {
         return studentMapper.deleteStudentByStudentIds(studentIds);
     }
 
@@ -89,8 +83,18 @@ public class StudentServiceImpl implements IStudentService
      * @return 结果
      */
     @Override
-    public int deleteStudentByStudentId(Long studentId)
-    {
+    public int deleteStudentByStudentId(Long studentId) {
         return studentMapper.deleteStudentByStudentId(studentId);
+    }
+
+    /**
+     * 根据系统用户ID查询学生信息
+     * 
+     * @param sysUserId 系统用户ID
+     * @return 学生信息
+     */
+    @Override
+    public Student selectStudentBySysUserId(Long sysUserId) {
+        return studentMapper.selectStudentBySysUserId(sysUserId);
     }
 }
