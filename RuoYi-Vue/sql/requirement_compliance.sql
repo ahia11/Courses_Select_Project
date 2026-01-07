@@ -1,6 +1,5 @@
--- 此文件用于满足项目需求中关于 "触发器" 和 "存储过程" 的要求
 
--- 1. 存储过程：统计指定课程的成绩信息 (满足需求 7 & 8)
+-- 1. 存储过程：统计指定课程的成绩信息 
 -- 功能：输入课程ID，输出该课程的平均分、最高分、最低分
 DROP PROCEDURE IF EXISTS proc_course_statistics;
 DELIMITER //
@@ -24,7 +23,7 @@ BEGIN
 END //
 DELIMITER ;
 
--- 2. 触发器：自动维护课程状态 (满足需求 8)
+-- 2. 触发器
 -- 功能：当课程的 "已选人数" 更新时，如果达到系统设置的 "课程容量"，自动将课程状态置为 "已满" ('1')
 DROP TRIGGER IF EXISTS trig_auto_manage_course_status;
 DELIMITER //
@@ -37,7 +36,7 @@ BEGIN
         SET NEW.status = '1'; -- 1 代表已满
     END IF;
     
-    -- 可选：如果人数减少变得未满，自动恢复为可选 (根据业务需求可选)
+    -- 可选：如果人数减少变得未满，自动恢复为可选 
     IF NEW.enrolled_num < NEW.capacity AND NEW.status = '1' THEN
         SET NEW.status = '0'; -- 0 代表可选
     END IF;

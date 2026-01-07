@@ -13,7 +13,6 @@ import java.util.Base64;
  */
 public class RsaUtils {
     // 对应前端 jsencrypt.js 的私钥
-    // 注意：实际生产环境中，私钥不应硬编码在代码中，应配置在 application.yml
     private static final String PRIVATE_KEY = "MIIBVAIBADANBgkqhkiG9w0BAQEFAASCAT4wggE6AgEAAkEAqhHyZfSsYourNxaY" +
             "7Nt+PrgrxkiA50efORdI5U5lsW79MmFnusUA355oaSXcLhu5xxB38SMSyP2KvuKN" +
             "PuH3owIDAQABAkAfoiLyL+Z4lf4Myxk6xUDgLaWGximj20CUf+5BKKnlrK+Ed8gA" +
